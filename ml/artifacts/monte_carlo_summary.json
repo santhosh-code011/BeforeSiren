@@ -1,0 +1,129 @@
+{
+  "simulation_only": true,
+  "total_runs": 595,
+  "traffic_density": [
+    {
+      "param": 0,
+      "runs": 35,
+      "delivery_rate": 0.3143,
+      "median_time_sec": 3.2,
+      "p75_time_sec": 8.7
+    },
+    {
+      "param": 1,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 232.2,
+      "p75_time_sec": 253.7
+    },
+    {
+      "param": 2,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 11.2,
+      "p75_time_sec": 255.2
+    },
+    {
+      "param": 4,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 5.2,
+      "p75_time_sec": 166.7
+    },
+    {
+      "param": 6,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 2.7
+    },
+    {
+      "param": 8,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 2.2
+    }
+  ],
+  "relay_spacing": [
+    {
+      "param": 1.5,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 43.2,
+      "p75_time_sec": 68.7
+    },
+    {
+      "param": 3.0,
+      "runs": 35,
+      "delivery_rate": 0.9143,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 198.45
+    },
+    {
+      "param": 4.5,
+      "runs": 35,
+      "delivery_rate": 0.3714,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 3.2
+    },
+    {
+      "param": 5.8,
+      "runs": 35,
+      "delivery_rate": 0.3143,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 3.7
+    },
+    {
+      "param": 7.0,
+      "runs": 35,
+      "delivery_rate": 0.2857,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 2.95
+    }
+  ],
+  "spreading_factor": [
+    {
+      "param": 7,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 152.2,
+      "p75_time_sec": 172.2
+    },
+    {
+      "param": 8,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 123.2,
+      "p75_time_sec": 168.2
+    },
+    {
+      "param": 9,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 164.2
+    },
+    {
+      "param": 10,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 155.7
+    },
+    {
+      "param": 11,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 156.7
+    },
+    {
+      "param": 12,
+      "runs": 35,
+      "delivery_rate": 1.0,
+      "median_time_sec": 2.2,
+      "p75_time_sec": 152.7
+    }
+  ]
+}

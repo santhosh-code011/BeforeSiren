@@ -1,0 +1,276 @@
+{
+  "synthetic_only": true,
+  "selected_model": "LogisticRegression",
+  "cv_summary": {
+    "LogisticRegression": {
+      "cv_severe_recall": 1.0,
+      "cv_macro_f1": 0.9987,
+      "cv_false_alarm_rate": 0.0,
+      "val_severe_recall": 1.0,
+      "val_false_alarm_rate": 0.0,
+      "best_params": "C=8.0"
+    },
+    "RandomForest": {
+      "cv_severe_recall": 1.0,
+      "cv_macro_f1": 0.9976,
+      "cv_false_alarm_rate": 0.0,
+      "val_severe_recall": 1.0,
+      "val_false_alarm_rate": 0.0,
+      "best_params": "n=120,d=12"
+    },
+    "GradientBoosting": {
+      "cv_severe_recall": 1.0,
+      "cv_macro_f1": 0.9983,
+      "cv_false_alarm_rate": 0.0,
+      "val_severe_recall": 1.0,
+      "val_false_alarm_rate": 0.0,
+      "best_params": "lr=0.12,d=8"
+    }
+  },
+  "test_comparison": {
+    "RuleBaseline": {
+      "accuracy": 0.9131,
+      "macro_f1": 0.9179,
+      "severe_recall": 0.9933,
+      "false_alarm_rate": 0.0,
+      "severe_roc_auc": 0.9984,
+      "per_class": {
+        "SEVERE": {
+          "precision": 0.9628,
+          "recall": 0.9933,
+          "f1": 0.9779,
+          "support": 600
+        },
+        "MINOR": {
+          "precision": 0.9931,
+          "recall": 0.955,
+          "f1": 0.9737,
+          "support": 600
+        },
+        "POTHOLE": {
+          "precision": 0.989,
+          "recall": 0.7885,
+          "f1": 0.8774,
+          "support": 799
+        },
+        "HARD_BRAKING": {
+          "precision": 1.0,
+          "recall": 0.9925,
+          "f1": 0.9962,
+          "support": 802
+        },
+        "SPEED_BREAKER": {
+          "precision": 0.8405,
+          "recall": 0.7349,
+          "f1": 0.7842,
+          "support": 796
+        },
+        "NORMAL": {
+          "precision": 0.8152,
+          "recall": 1.0,
+          "f1": 0.8982,
+          "support": 1200
+        }
+      }
+    },
+    "LogisticRegression": {
+      "accuracy": 0.9994,
+      "macro_f1": 0.9994,
+      "severe_recall": 1.0,
+      "false_alarm_rate": 0.0,
+      "severe_roc_auc": 1.0,
+      "per_class": {
+        "HARD_BRAKING": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 802
+        },
+        "MINOR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 600
+        },
+        "NORMAL": {
+          "precision": 0.9992,
+          "recall": 0.9992,
+          "f1": 0.9992,
+          "support": 1200
+        },
+        "POTHOLE": {
+          "precision": 1.0,
+          "recall": 0.9987,
+          "f1": 0.9994,
+          "support": 799
+        },
+        "SEVERE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 600
+        },
+        "SPEED_BREAKER": {
+          "precision": 0.9975,
+          "recall": 0.9987,
+          "f1": 0.9981,
+          "support": 796
+        }
+      }
+    },
+    "RandomForest": {
+      "accuracy": 0.9983,
+      "macro_f1": 0.9985,
+      "severe_recall": 1.0,
+      "false_alarm_rate": 0.0,
+      "severe_roc_auc": 1.0,
+      "per_class": {
+        "HARD_BRAKING": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 802
+        },
+        "MINOR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 600
+        },
+        "NORMAL": {
+          "precision": 0.9992,
+          "recall": 0.9975,
+          "f1": 0.9983,
+          "support": 1200
+        },
+        "POTHOLE": {
+          "precision": 1.0,
+          "recall": 0.995,
+          "f1": 0.9975,
+          "support": 799
+        },
+        "SEVERE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 600
+        },
+        "SPEED_BREAKER": {
+          "precision": 0.9913,
+          "recall": 0.9987,
+          "f1": 0.995,
+          "support": 796
+        }
+      }
+    },
+    "GradientBoosting": {
+      "accuracy": 0.9981,
+      "macro_f1": 0.9983,
+      "severe_recall": 1.0,
+      "false_alarm_rate": 0.0,
+      "severe_roc_auc": 1.0,
+      "per_class": {
+        "HARD_BRAKING": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 802
+        },
+        "MINOR": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 600
+        },
+        "NORMAL": {
+          "precision": 0.9975,
+          "recall": 0.9975,
+          "f1": 0.9975,
+          "support": 1200
+        },
+        "POTHOLE": {
+          "precision": 1.0,
+          "recall": 0.9962,
+          "f1": 0.9981,
+          "support": 799
+        },
+        "SEVERE": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 600
+        },
+        "SPEED_BREAKER": {
+          "precision": 0.9925,
+          "recall": 0.9962,
+          "f1": 0.9944,
+          "support": 796
+        }
+      }
+    }
+  },
+  "ablation": [
+    {
+      "modality": "Accel Only",
+      "num_features": 16,
+      "macro_f1": 0.9947,
+      "severe_recall": 0.9967,
+      "false_alarm_rate": 0.0
+    },
+    {
+      "modality": "Accel + Gyro",
+      "num_features": 22,
+      "macro_f1": 0.9955,
+      "severe_recall": 0.9983,
+      "false_alarm_rate": 0.0
+    },
+    {
+      "modality": "Accel + GPS Speed",
+      "num_features": 21,
+      "macro_f1": 0.9975,
+      "severe_recall": 1.0,
+      "false_alarm_rate": 0.0
+    },
+    {
+      "modality": "Full Sensor Fusion",
+      "num_features": 27,
+      "macro_f1": 0.9982,
+      "severe_recall": 0.9983,
+      "false_alarm_rate": 0.0
+    }
+  ],
+  "robustness": [
+    {
+      "noise_multiplier": 1.0,
+      "ml_macro_f1": 0.9993,
+      "ml_severe_recall": 1.0,
+      "ml_false_alarm_rate": 0.0,
+      "rule_macro_f1": 0.9305,
+      "rule_severe_recall": 0.98
+    },
+    {
+      "noise_multiplier": 1.5,
+      "ml_macro_f1": 1.0,
+      "ml_severe_recall": 1.0,
+      "ml_false_alarm_rate": 0.0,
+      "rule_macro_f1": 0.9229,
+      "rule_severe_recall": 0.98
+    },
+    {
+      "noise_multiplier": 2.0,
+      "ml_macro_f1": 0.9967,
+      "ml_severe_recall": 1.0,
+      "ml_false_alarm_rate": 0.0,
+      "rule_macro_f1": 0.8903,
+      "rule_severe_recall": 0.996
+    },
+    {
+      "noise_multiplier": 3.0,
+      "ml_macro_f1": 0.9793,
+      "ml_severe_recall": 1.0,
+      "ml_false_alarm_rate": 0.0,
+      "rule_macro_f1": 0.7453,
+      "rule_severe_recall": 0.988
+    }
+  ]
+}

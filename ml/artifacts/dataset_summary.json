@@ -1,0 +1,27 @@
+{
+  "data_origin": "SYNTHETIC_PHYSICS_SIMULATION",
+  "disclaimer": "100% synthetic physics-based IMU+GPS windows; not real-world crash telemetry.",
+  "seed": 2027,
+  "total_windows": 24000,
+  "sample_rate_hz": 20,
+  "window_seconds": 3.0,
+  "samples_per_window": 60,
+  "class_counts": {
+    "NORMAL": 6000,
+    "POTHOLE": 4000,
+    "HARD_BRAKING": 4000,
+    "SPEED_BREAKER": 4000,
+    "MINOR": 3000,
+    "SEVERE": 3000
+  },
+  "split_counts": {
+    "train": 14402,
+    "val": 4801,
+    "test": 4797
+  },
+  "unique_scenarios_per_split": {
+    "train": 180,
+    "val": 60,
+    "test": 60
+  }
+}
