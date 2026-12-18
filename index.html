@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeforeSiren — Offline Crash Detection &amp; 112 Escalation Control Room</title>
+  <link rel="stylesheet" href="static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">BS</div>
+        <div>
+          <h1 class="brand-title">BeforeSiren</h1>
+          <div class="brand-sub">
+            <span>Zero-SIM LoRa Crash Response</span>
+            <span id="pocPill" class="poc-pill" title="Software simulation PoC — synthetic telemetry &amp; modeled RF">SIMULATION PoC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-center">
+        <div id="stateBadge" class="state-badge state-IDLE" title="Current Alert State Machine stage">IDLE</div>
+        <div id="simClock" class="clock-pill" title="Simulated elapsed mission time">SIM T+00:00</div>
+        <div id="timerPill" class="timer-pill" style="display:none;" title="10-minute simulated hold or recall window">HOLD 10:00</div>
+      </div>
+
+      <div class="top-controls">
+        <button id="btnDemo" class="btn-primary" title="Auto-play 100s scripted showcase (seed=2027)">&#9654; Demo Mode (100s)</button>
+        <button id="btnPause" title="Pause or resume simulation loop">Pause</button>
+        <select id="speedSelect" title="Simulation clock speed multiplier">
+          <option value="0.5">Speed: 0.5x</option>
+          <option value="1" selected>Speed: 1x</option>
+          <option value="2">Speed: 2x</option>
+          <option value="5">Speed: 5x</option>
+        </select>
+        <select id="sfSelect" title="LoRa Spreading Factor (higher SF increases range)">
+          <option value="7">LoRa SF7</option>
+          <option value="8">LoRa SF8</option>
+          <option value="9">LoRa SF9</option>
+          <option value="10" selected>LoRa SF10</option>
+          <option value="11">LoRa SF11</option>
+          <option value="12">LoRa SF12</option>
+        </select>
+        <button id="btnReplay" class="btn-cyan" title="Replay recorded incident timeline">Replay</button>
+        <button id="btnExport" title="Download full incident state and timeline as JSON">Export JSON</button>
+      </div>
+    </header>
+
+    <!-- Scenario Control Ribbon -->
+    <nav class="scenario-bar" aria-label="Simulation Scenarios">
+      <span class="scenario-label">Scenarios:</span>
+      <button class="btn-primary" data-scenario="severe" title="Severe crash in cellular dead zone; immediate zero-action LoRa alert">Severe Crash</button>
+      <button class="btn-amber" data-scenario="minor" title="Minor jolt enters 10 simulated minute hold so conscious rider can cancel">Minor Jolt</button>
+      <button class="btn-primary" data-scenario="coma" title="Rider unconscious/in coma: zero victim action required">Coma Case</button>
+      <button class="btn-green" data-scenario="pothole" title="Sharp vertical pothole shock: sensor fusion suppresses false alarm">Pothole</button>
+      <button class="btn-amber" data-scenario="cancel" title="Cancel hold alert or recall active alert within 10 simulated minutes">Cancel / Recall</button>
+      <button class="btn-primary" data-scenario="sos" title="Rider manually presses SOS button for immediate emergency broadcast">SOS</button>
+      <button data-scenario="no_relay" title="Dead-zone crash with zero equipped relays in range: shows LoRa beacon buffering">No Relay In Range</button>
+      <button data-scenario="fake_alert" title="Inject forged HMAC and replayed packet to demonstrate gateway rejection">Fake Alert</button>
+      <button data-scenario="reset" title="Reset vehicle, network, and 112 control room to normal cruise">Reset</button>
+    </nav>
+
+    <!-- Demo Mode Caption Banner -->
+    <section id="demoBanner" class="demo-banner hidden" aria-live="polite">
+      <div>
+        <div id="demoPhase" class="demo-phase">PART 1 — THE PROBLEM</div>
+        <div id="demoTitle" class="demo-title">Night Highway · Cellular Dead Zone</div>
+        <div id="demoBody" class="demo-body">Initializing scripted presentation...</div>
+      </div>
+      <div class="demo-progress-wrap">
+        <div class="gw-row">
+          <span class="mono" style="font-size:14px;color:var(--text-muted)">SCRIPTED DEMO</span>
+          <span id="demoTimerText" class="mono" style="font-size:15px;font-weight:700;">0.0 / 100s</span>
+        </div>
+        <div class="demo-progress-track">
+          <div id="demoProgressFill" class="demo-progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 3-Column Control Room Grid -->
+    <main class="main-grid">
+      <!-- LEFT: Vehicle Box -->
+      <section class="panel-card" aria-label="Vehicle Box Telemetry">
+        <div class="panel-header">
+          <h2 class="panel-title">Vehicle Box</h2>
+          <span class="panel-tag">BOX-TN18-4092 · 20 Hz</span>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <span>IMU Acceleration (g)</span>
+            <span id="accelReadout" class="mono">az: 1.00 g</span>
+          </div>
+          <canvas id="accelChart" class="chart-canvas" width="420" height="120"></canvas>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <span>Gyro Rate (°/s) &amp; GPS Speed (km/h)</span>
+            <span id="speedReadout" class="mono">72.0 km/h</span>
+          </div>
+          <canvas id="gyroSpeedChart" class="chart-canvas" width="420" height="120"></canvas>
+        </div>
+
+        <div class="fusion-row">
+          <div class="gauge-wrap">
+            <canvas id="severityGauge" class="gauge-canvas" width="140" height="105"></canvas>
+            <div class="gauge-readout">
+              <div id="severityNum" class="gauge-num">0</div>
+              <div class="gauge-sub">Severity</div>
+            </div>
+          </div>
+          <div class="pred-stack">
+            <div class="pred-box">
+              <div class="pred-label">Trained ML Prediction <span id="mlModelTag" class="mono">(Loading)</span></div>
+              <div class="pred-value">
+                <span id="mlClass">NORMAL</span>
+                <span id="mlConf" style="font-size:15px;color:var(--cyan);">--%</span>
+              </div>
+            </div>
+            <div class="pred-box">
+              <div class="pred-label">Rule-Based Sensor Fusion</div>
+              <div class="pred-value">
+                <span id="ruleClass">NORMAL</span>
+                <span id="ruleConf" style="font-size:15px;color:var(--text-muted);">--%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="probBars" class="prob-bars" aria-label="Class probabilities"></div>
+
+        <div class="box-actions">
+          <button id="btnBoxCancel" class="btn-amber" data-scenario="cancel" title="Cancel Hold or Recall alert within 10 sim minutes">Cancel / Recall</button>
+          <button id="btnBoxSos" class="btn-primary" data-scenario="sos" title="Immediate manual SOS transmission">Press SOS</button>
+        </div>
+      </section>
+
+      <!-- CENTER: Night Highway & Network Map Simulation -->
+      <section class="panel-card" aria-label="Corridor Network Map">
+        <div class="panel-header">
+          <h2 class="panel-title">Forest Corridor &amp; LoRa Mesh</h2>
+          <span id="deadZoneTag" class="panel-tag">10 km NH Corridor · IN865</span>
+        </div>
+
+        <div class="map-wrap">
+          <canvas id="mapCanvas" class="map-canvas" width="760" height="460"></canvas>
+        </div>
+
+        <div class="map-legend">
+          <span class="legend-item"><span class="dot" style="background:#D62839;"></span>Crashed / Subject</span>
+          <span class="legend-item"><span class="dot" style="background:#38BDF8;"></span>Equipped Relay Vehicle</span>
+          <span class="legend-item"><span class="dot" style="background:#64748B;"></span>Unequipped Car</span>
+          <span class="legend-item"><span class="dot" style="background:#F59E0B;"></span>Roadside Relay / Packet</span>
+          <span class="legend-item"><span class="dot" style="background:#10B981;"></span>Gateway / Ambulance</span>
+          <span class="legend-item"><span class="dot" style="background:rgba(214,40,57,0.35);border:1px solid #D62839;"></span>Dead Zone (0 SIM)</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: 112 Control Room & Hospital Escalation -->
+      <section class="panel-card" aria-label="112 Control Room and Hospital Dispatch">
+        <div class="panel-header">
+          <h2 class="panel-title">112 Control Room</h2>
+          <span id="securityTag" class="panel-tag">HMAC-SHA256</span>
+        </div>
+
+        <div class="gateway-card">
+          <div class="gw-row">
+            <span style="font-weight:700;font-size:16px;">Gateway GW-112</span>
+            <span id="packetIdBadge" class="mono" style="font-size:15px;color:var(--cyan);">No Active Alert</span>
+          </div>
+          <div id="packetPathText" class="mono" style="font-size:14px;color:var(--text-secondary);">
+            Path: Waiting for LoRa packet...
+          </div>
+          <div id="securityStatusText" style="font-size:14px;color:var(--green);">
+            HMAC-SHA256 &amp; anti-replay guard armed (0 blocked)
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:700;font-size:17px;">Ranked Hospitals (Dijkstra)</span>
+          <span class="mono" style="font-size:14px;color:var(--text-muted);">Auto-Escalation</span>
+        </div>
+
+        <div id="hospitalsList" class="hospitals-list"></div>
+
+        <div style="font-weight:700;font-size:17px;">Event Timeline</div>
+        <div id="timelineBox" class="timeline-box"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Live Metrics Strip -->
+    <footer class="metrics-strip">
+      <div class="metric-tile" title="Cellular network coverage at vehicle location">
+        <div class="metric-label">Cellular Signal</div>
+        <div id="mCell" class="metric-val">4G OK</div>
+      </div>
+      <div class="metric-tile" title="LoRa Spreading Factor and beacon transmissions">
+        <div class="metric-label">LoRa TX / SF</div>
+        <div id="mLora" class="metric-val">SF10 · 0 TX</div>
+      </div>
+      <div class="metric-tile" title="Packet hop count and remaining TTL">
+        <div class="metric-label">Hops / TTL</div>
+        <div id="mHops" class="metric-val">0 / 6</div>
+      </div>
+      <div class="metric-tile" title="Current Store-Carry-Forward carrier vehicle">
+        <div class="metric-label">SCF Carrier</div>
+        <div id="mCarrier" class="metric-val">Standby</div>
+      </div>
+      <div class="metric-tile" title="Dispatched ALS ambulance ETA along Dijkstra path">
+        <div class="metric-label">Ambulance ETA</div>
+        <div id="mEta" class="metric-val">Standby</div>
+      </div>
+      <div class="metric-tile" title="Forged or replayed packets rejected at gateway">
+        <div class="metric-label">Blocked Attacks</div>
+        <div id="mBlocked" class="metric-val">0</div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="static/js/charts.js"></script>
+  <script src="static/js/map_canvas.js"></script>
+  <script src="static/js/sim_offline.js"></script>
+  <script src="static/js/app.js"></script>
+</body>
+</html>

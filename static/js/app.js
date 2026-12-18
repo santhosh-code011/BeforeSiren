@@ -11,6 +11,8 @@
   let latestState = null;
   let ws = null;
   let reconnectTimer = null;
+  let offlineSim = null;
+  let offlineTimer = null;
 
   function fmtSimTime(sec) {
     const s = Math.max(0, Math.floor(sec || 0));
@@ -19,7 +21,47 @@
     return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
   }
 
+  function startOfflineMode() {
+    if (offlineSim || !window.BeforeSirenOfflineSim) return;
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    if (ws) {
+      try { ws.close(); } catch (_) {}
+      ws = null;
+    }
+    offlineSim = new window.BeforeSirenOfflineSim();
+    const pill = el("pocPill");
+    if (pill) {
+      pill.textContent = "LIVE BROWSER SIM";
+      pill.title = "Interactive client-side simulation running directly in your browser (static host / GitHub Pages)";
+    }
+    applyState(offlineSim.getState());
+    offlineTimer = setInterval(() => {
+      applyState(offlineSim.step(0.1));
+    }, 100);
+  }
+
   async function postJson(url, body) {
+    if (offlineSim) {
+      const clean = url.replace(/^\.?\/?/, "");
+      if (clean.startsWith("api/scenario/")) {
+        applyState(offlineSim.triggerScenario(clean.replace("api/scenario/", "")));
+      } else if (clean === "api/pause") {
+        offlineSim.paused = !offlineSim.paused;
+        applyState(offlineSim.getState());
+      } else if (clean === "api/speed" && body) {
+        offlineSim.simSpeed = Math.max(0.25, Math.min(10, Number(body.speed) || 1));
+        applyState(offlineSim.getState());
+      } else if (clean === "api/sf" && body) {
+        offlineSim.sf = Math.max(7, Math.min(12, parseInt(body.sf, 10) || 10));
+        applyState(offlineSim.getState());
+      } else if (clean === "api/replay/start") {
+        offlineSim.startReplay();
+      } else if (clean.startsWith("api/hospital/") && clean.endsWith("/decide") && body) {
+        const hid = clean.split("/")[2];
+        applyState(offlineSim.hospitalDecide(hid, body.decision));
+      }
+      return { state: offlineSim.getState() };
+    }
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -206,12 +248,16 @@
   }
 
   window.__bsHospitalDecide = function (hospitalId, decision) {
-    postJson(`/api/hospital/${hospitalId}/decide`, { decision });
+    postJson(`api/hospital/${hospitalId}/decide`, { decision });
   };
 
   function connectWebSocket() {
+    if (offlineSim) return;
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const url = `${proto}//${window.location.host}/ws`;
+    const basePath = window.location.pathname.endsWith("/")
+      ? window.location.pathname
+      : window.location.pathname.replace(/[^/]*$/, "");
+    const url = `${proto}//${window.location.host}${basePath}ws`;
     ws = new WebSocket(url);
 
     ws.onmessage = (event) => {
@@ -226,6 +272,7 @@
     };
 
     ws.onclose = () => {
+      if (offlineSim) return;
       if (reconnectTimer) clearTimeout(reconnectTimer);
       reconnectTimer = setTimeout(connectWebSocket, 1500);
     };
@@ -243,27 +290,55 @@
   document.querySelectorAll("[data-scenario]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const sc = btn.getAttribute("data-scenario");
-      postJson(`/api/scenario/${sc}`);
+      postJson(`api/scenario/${sc}`);
     });
   });
 
-  el("btnDemo").addEventListener("click", () => postJson("/api/scenario/demo"));
-  el("btnPause").addEventListener("click", () => postJson("/api/pause"));
+  el("btnDemo").addEventListener("click", () => postJson("api/scenario/demo"));
+  el("btnPause").addEventListener("click", () => postJson("api/pause"));
   el("speedSelect").addEventListener("change", (e) => {
-    postJson("/api/speed", { speed: parseFloat(e.target.value) });
+    postJson("api/speed", { speed: parseFloat(e.target.value) });
   });
   el("sfSelect").addEventListener("change", (e) => {
-    postJson("/api/sf", { sf: parseInt(e.target.value, 10) });
+    postJson("api/sf", { sf: parseInt(e.target.value, 10) });
   });
-  el("btnReplay").addEventListener("click", () => postJson("/api/replay/start"));
+  el("btnReplay").addEventListener("click", () => postJson("api/replay/start"));
   el("btnExport").addEventListener("click", () => {
-    window.location.href = "/api/export";
+    if (offlineSim) {
+      const blob = new Blob([JSON.stringify(offlineSim.exportJson(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "beforesiren_incident_export.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      return;
+    }
+    window.location.href = "api/export";
   });
 
-  fetch("/api/state")
-    .then((r) => r.json())
-    .then(applyState)
-    .catch(() => {});
-  connectWebSocket();
+  const isStaticHost =
+    window.location.protocol === "file:" ||
+    window.location.hostname.endsWith("github.io");
+
+  if (isStaticHost) {
+    startOfflineMode();
+  } else {
+    fetch("api/health")
+      .then((r) => {
+        if (!r.ok) throw new Error("No backend");
+        return fetch("api/state");
+      })
+      .then((r) => {
+        if (!r.ok) throw new Error("No backend state");
+        return r.json();
+      })
+      .then((state) => {
+        applyState(state);
+        connectWebSocket();
+      })
+      .catch(() => {
+        startOfflineMode();
+      });
+  }
   requestAnimationFrame(renderLoop);
 })();

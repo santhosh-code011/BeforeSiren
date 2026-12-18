@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BeforeSiren — Offline Crash Detection &amp; 112 Escalation Control Room</title>
-  <link rel="stylesheet" href="/static/css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -16,7 +16,7 @@
           <h1 class="brand-title">BeforeSiren</h1>
           <div class="brand-sub">
             <span>Zero-SIM LoRa Crash Response</span>
-            <span class="poc-pill" title="Software simulation PoC — synthetic telemetry &amp; modeled RF">SIMULATION PoC</span>
+            <span id="pocPill" class="poc-pill" title="Software simulation PoC — synthetic telemetry &amp; modeled RF">SIMULATION PoC</span>
           </div>
         </div>
       </div>
@@ -222,8 +222,9 @@
     </footer>
   </div>
 
-  <script src="/static/js/charts.js"></script>
-  <script src="/static/js/map_canvas.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/map_canvas.js"></script>
+  <script src="js/sim_offline.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

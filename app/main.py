@@ -88,9 +88,11 @@ if STATIC_DIR.exists():
 
 @app.get("/")
 async def index() -> FileResponse:
-    index_file = STATIC_DIR / "index.html"
+    index_file = ROOT_DIR / "index.html"
     if not index_file.exists():
-        raise HTTPException(status_code=404, detail="Frontend static/index.html not found")
+        index_file = STATIC_DIR / "index.html"
+    if not index_file.exists():
+        raise HTTPException(status_code=404, detail="Frontend index.html not found")
     return FileResponse(str(index_file))
 
 
